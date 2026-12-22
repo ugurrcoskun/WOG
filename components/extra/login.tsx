@@ -10,7 +10,7 @@ export default function Login({ configured, demo, linkError, destination }: { co
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [requested, setRequested] = useState(false);
-  const [notice, setNotice] = useState(linkError ? "Davet bağlantısı geçersiz veya süresi dolmuş." : "");
+  const [notice, setNotice] = useState(linkError ? "Giriş bağlantısı geçersiz, süresi dolmuş veya farklı tarayıcıda açılmış olabilir." : "");
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -50,12 +50,12 @@ export default function Login({ configured, demo, linkError, destination }: { co
           <label>E-posta<input type="email" autoComplete="email" value={email}
             readOnly={requested} required onChange={e => setEmail(e.target.value)} /></label>
           {requested && <>
-            <p role="status">Adres davetliyse e-postana bir giriş kodu veya bağlantısı ulaşacak.</p>
-            <label>Giriş kodu<input inputMode="numeric" autoComplete="one-time-code"
+            <p role="status">Adres davetliyse e-postana bir giriş bağlantısı veya kodu ulaşacak. Bağlantıya aynı tarayıcıda tıkla ya da kod varsa aşağıya yaz.</p>
+            <label>Giriş kodu (varsa)<input inputMode="numeric" autoComplete="one-time-code"
               value={code} maxLength={10} required onChange={e => setCode(e.target.value)} /></label>
           </>}
           <button className="wog-button wog-primary" type="submit" disabled={busy}>
-            {busy ? "Bekleyin…" : requested ? "Oturum aç" : "Giriş kodu gönder"} <ArrowRight size={17} />
+            {busy ? "Bekleyin…" : requested ? "Kod ile oturum aç" : "Giriş bağlantısı gönder"} <ArrowRight size={17} />
           </button>
           {requested && <button className="wog-button" type="button" onClick={() => {
             setRequested(false); setCode(""); setNotice("");

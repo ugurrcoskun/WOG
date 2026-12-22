@@ -27,7 +27,11 @@ export const POST = route(async request => {
   if (!email || !supabaseConfigured()) fail(503, "Giriş hizmeti henüz yapılandırılmadı.");
   const db = await serverDb();
   if (action === "request") {
-    const result = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: false }});
+    const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, "");
+    const result = await db.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${appOrigin}/auth/confirm` },
+    });
     if (result.error?.status === 429) fail(429, "Biraz bekleyip yeniden deneyin.");
     if (result.error && (result.error.status ?? 0) >= 500) fail(503, "Giriş hizmeti şu anda kullanılamıyor.");
     return NextResponse.json({ ok: true });
