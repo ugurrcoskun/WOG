@@ -1,0 +1,414 @@
+.root {
+  container: archive-layout / inline-size;
+}
+
+.stack {
+  display: grid;
+  gap: clamp(.78rem, 1.6vw, 1.2rem);
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(15rem, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: clamp(.78rem, 1.6vw, 1.2rem);
+}
+
+.memoryGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.card {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.55rem);
+  overflow-wrap: anywhere;
+}
+
+.transcript {
+  min-height: 8rem;
+}
+
+.headline {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.02rem, 1.45vw, 1.18rem);
+  font-weight: 650;
+  letter-spacing: -.022em;
+  line-height: 1.3;
+}
+
+.scope,
+.muted {
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.scope,
+.headingWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.scope svg,
+.headingWithIcon svg {
+  flex: none;
+  color: var(--action);
+}
+
+.scopebar {
+  padding-inline: .15rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+
+.toolbar .grow {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.toolbarHeading .grow {
+  flex-basis: 8rem;
+}
+
+.form {
+  display: grid;
+  gap: .75rem;
+}
+
+.field {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  color: var(--ink-secondary);
+  font-size: .86rem;
+  font-weight: 550;
+}
+
+.field input,
+.field select,
+.field textarea,
+.toolbar input,
+.toolbar select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .5rem .72rem;
+  border: 1px solid var(--color-glass-border, var(--glass-rim-outer));
+  border-radius: var(--glass-radius-control, var(--radius-sm));
+  background: var(--color-fill, var(--glass-input-bg));
+  color: var(--ink);
+  font: inherit;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--action-rim);
+}
+
+.field input[type="file"] {
+  background: var(--glass-card-bg);
+  border-style: dashed;
+  padding: .32rem .45rem;
+  font-size: .8rem;
+}
+
+.field input::file-selector-button {
+  padding: .45rem .62rem;
+  margin-inline-end: .48rem;
+  border: 1px solid var(--color-glass-border, var(--glass-rim));
+  border-radius: var(--glass-radius-button, var(--radius-pill));
+  background: var(--color-fill, var(--glass-elevated));
+  color: var(--ink);
+}
+
+.field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  font-size: .86rem;
+}
+
+.check input,
+.selectFact {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  accent-color: var(--action);
+}
+
+.list {
+  display: grid;
+  gap: .48rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.row {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  gap: .65rem;
+  padding: .65rem .82rem;
+  min-height: 2.75rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.row:hover,
+.row[aria-pressed="true"] {
+  color: var(--foreground, var(--ink));
+}
+
+.row strong,
+.row small {
+  display: block;
+}
+
+.row small {
+  margin-top: .13rem;
+  color: var(--muted);
+}
+
+.row svg,
+.toolbar svg,
+.check input {
+  flex: none;
+}
+
+.row svg {
+  color: var(--action);
+}
+
+.report {
+  min-width: 0;
+  display: grid;
+  gap: .55rem;
+  padding: .8rem .9rem;
+  scroll-margin-top: 1rem;
+}
+
+.report summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  align-content: center;
+}
+
+.report ul {
+  padding-inline-start: 1.25rem;
+}
+
+.report progress {
+  width: 100%;
+  height: .46rem;
+  appearance: none;
+  -webkit-appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--divider);
+  accent-color: var(--action);
+}
+
+.report progress::-webkit-progress-bar {
+  background: var(--divider);
+  border-radius: var(--radius-pill);
+}
+
+.report progress::-webkit-progress-value {
+  background: var(--action);
+  border-radius: var(--radius-pill);
+}
+
+.report progress::-moz-progress-bar {
+  background: var(--action);
+  border-radius: var(--radius-pill);
+}
+
+.message,
+.fact {
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+  padding: .85rem .95rem;
+  overflow-wrap: anywhere;
+}
+
+.message[data-role="assistant"] {
+  background: var(--color-fill-strong, var(--action-soft));
+}
+
+.message p,
+.fact p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.message summary {
+  min-height: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+.warning {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--attention-soft) 76%, var(--glass-elevated));
+  border: 1px solid var(--attention-rim);
+  border-radius: var(--radius-sm);
+  display: block;
+  padding: .65rem .8rem;
+  font-size: .87rem;
+  margin: 0;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.75rem;
+  color: var(--action);
+}
+
+.confirm {
+  padding: .8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--attention-rim);
+  background: var(--attention-soft);
+}
+
+@container archive-layout (max-width: 44rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scopebar {
+    padding-inline: 0;
+  }
+
+  .scopebar .grow {
+    flex-basis: 8rem;
+  }
+
+  .report,
+  .message,
+  .fact {
+    padding: .75rem .82rem;
+  }
+}
+
+.sourceDeck {
+  display: grid;
+  gap: .85rem;
+  min-width: 0;
+}
+
+.sourceList {
+  display: grid;
+  gap: .42rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sourceRow,
+.fileSelection {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .55rem .85rem;
+  color: var(--foreground, var(--ink));
+  font-size: .9rem;
+  font-weight: 620;
+  text-align: start;
+}
+
+.sourceRow {
+  cursor: pointer;
+}
+
+.sourceRow svg:last-child,
+.fileSelection svg:last-child {
+  color: var(--muted);
+}
+
+.importCapsule {
+  min-height: 3.35rem;
+}
+
+.filePicker {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.filePicker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  min-height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.filePicker input[type="file"]:focus-visible + .fileSelection {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.fileSelection strong,
+.fileSelection small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.fileSelection small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: .8rem;
+}
+
+.intake {
+  scroll-margin-block: 1rem;
+}
+
+.importOption {
+  padding-inline: .72rem;
+  border-radius: var(--glass-radius-control, var(--radius-sm));
+  background: var(--color-fill, var(--glass-input-bg));
+}
+
+.card[data-slot="card"],
+.sourceRow[data-slot="item"],
+.fileSelection[data-slot="item"],
+.report[data-slot="item"],
+.message[data-slot="item"],
+.fact[data-slot="item"] {
+  display: grid;
+}

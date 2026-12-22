@@ -1,0 +1,430 @@
+.root {
+  container: archive-layout / inline-size;
+  --archive-divider: color-mix(in srgb, var(--ink) 15%, transparent);
+  --archive-surface: var(--application-row, color-mix(in srgb, var(--glass-elevated) 37%, transparent));
+  --archive-edge: var(--liquid-rim, color-mix(in srgb, var(--glass-rim) 72%, transparent));
+}
+
+.stack,
+.intake,
+.form {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: clamp(.85rem, 1.7vw, 1.25rem);
+}
+
+.card[data-slot="card"] {
+  display: grid;
+  min-width: 0;
+  padding: clamp(.9rem, 1.6vw, 1.25rem);
+  overflow-wrap: anywhere;
+}
+
+.transcript,
+.intake,
+.results {
+  scroll-margin-top: 1rem;
+}
+
+.sectionHeading,
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .7rem;
+}
+
+.sectionHeading {
+  justify-content: space-between;
+}
+
+.headline {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1.5vw, 1.3rem);
+  font-weight: 680;
+  letter-spacing: -.033em;
+  line-height: 1.22;
+}
+
+.muted,
+.notice {
+  margin: 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.notice {
+  color: var(--ink);
+}
+
+.toolbar .grow {
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+
+.twoFields,
+.searchLine {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: .65rem;
+}
+
+.searchLine {
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: .35rem;
+}
+
+.field {
+  display: grid;
+  gap: .3rem;
+  min-width: 0;
+  color: var(--ink-secondary);
+  font-size: .875rem;
+  font-weight: 550;
+}
+
+.field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .45rem .62rem;
+  border: 1px solid var(--archive-divider);
+  border-radius: .65rem;
+  background: var(--archive-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.field :is(input, select):focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+}
+
+.check,
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-size: .875rem;
+}
+
+.action {
+  width: fit-content;
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.check input {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  accent-color: var(--action);
+}
+
+.sourceList,
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.sourceList {
+  display: grid;
+  gap: .25rem;
+}
+
+.sourceRow[data-slot="item"],
+.fileSelection {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  margin: 0;
+  padding: .55rem .85rem;
+  border: 1px solid var(--archive-edge);
+  border-radius: .93rem;
+  background: var(--liquid-sheen, none), var(--archive-surface);
+  box-shadow: inset 0 1px 1px var(--archive-edge), inset 0 -1px 1px var(--archive-edge);
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: start;
+}
+
+.sourceRow[data-slot="item"] {
+  gap: .9rem;
+  font-size: 1.17rem;
+  font-weight: 660;
+  letter-spacing: -.015em;
+}
+
+.sourceRow[data-slot="item"]:is(:hover, [aria-pressed="true"]) {
+  background: var(--glass-card-hover);
+}
+
+.sourceRow[aria-pressed="true"] > svg:last-child {
+  color: var(--action);
+}
+
+.fileSelection :is(strong, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.fileSelection small {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.filePicker {
+  position: relative;
+  min-width: 0;
+}
+
+.filePicker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.importCapsuleLens {
+  width: 100%;
+}
+
+.importCapsule,
+.importCapsule:is([data-slot="liquid-glass"], [data-slot="button"]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  min-height: 4.15rem;
+  padding-inline: .85rem;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 2.2vw, 1.28rem);
+  font-weight: 680;
+  letter-spacing: -.026em;
+  cursor: pointer;
+}
+
+.importCapsule.previewAction[data-slot="button"] {
+  width: 100%;
+  min-height: 3.2rem;
+  font-size: 1.06rem;
+}
+
+:global(:root:not([data-glass="reduced"]):not([data-solid="true"])) .importCapsule:is([data-slot="liquid-glass"], [data-slot="button"]) {
+  --glass-bg: var(--liquid-floating, var(--archive-surface));
+  --glass-refraction: 20px;
+  --glass-bezel: 14px;
+  --glass-liquid-blur: 12px;
+  --glass-border-width: 2px;
+  --glass-specular: 97%;
+  --glass-edge-shade: 22%;
+  --glass-sheen: 16%;
+  --glass-inactive-strength: .86;
+  border-color: var(--archive-edge);
+  background-image: var(--liquid-sheen, none);
+  box-shadow:
+    inset 0 1px 2px var(--archive-edge),
+    inset 0 -4px 7px -4px var(--archive-edge),
+    var(--liquid-floating-shadow, 0 5px 15px -12px var(--glass-shadow-color));
+}
+
+.importCapsule:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.importControls {
+  gap: .25rem;
+}
+
+.primaryAction {
+  font-weight: 660;
+}
+
+.hint {
+  min-width: 0;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.hint summary,
+.report summary {
+  min-height: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+.hint[open] > :not(summary) {
+  margin-bottom: .45rem;
+}
+
+.hint p {
+  max-width: 48ch;
+}
+
+.hint:has(.twoFields) > button {
+  margin-top: .25rem;
+}
+
+.list > li + li,
+.report + .report,
+.message + .message {
+  border-block-start: 1px solid var(--archive-divider);
+}
+
+.row[data-slot="item"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .65rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: .56rem .22rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.row[data-slot="item"]:is(:hover, [aria-pressed="true"]) {
+  background: var(--archive-surface);
+}
+
+.row :is(strong, small) {
+  display: block;
+}
+
+.row small {
+  margin-top: .1rem;
+  color: var(--muted);
+}
+
+.row svg,
+.toolbar svg,
+.sourceRow svg,
+.fileSelection svg,
+.importCapsule svg {
+  flex: none;
+}
+
+.report[data-slot="item"],
+.message[data-slot="item"] {
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+  padding: .6rem 0;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+
+.report,
+.message {
+  scroll-margin-top: 1rem;
+}
+
+.report ul {
+  padding-inline-start: 1.2rem;
+}
+
+.report progress {
+  width: 100%;
+  height: .38rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--archive-divider);
+  accent-color: var(--action);
+}
+
+.report progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--archive-divider);
+}
+
+.report progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--action);
+}
+
+.message p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.message summary {
+  cursor: pointer;
+}
+
+.warning,
+.confirm {
+  display: block;
+  padding: .65rem .8rem;
+  margin: 0;
+  border: 1px solid var(--attention-rim);
+  border-radius: var(--radius-sm);
+  background: var(--attention-soft);
+  color: var(--ink);
+  font-size: .875rem;
+}
+
+@container archive-layout (max-width: 44rem) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container archive-layout (max-width: 17rem) {
+  .twoFields { grid-template-columns: minmax(0, 1fr); }
+}
+
+:global(:root:is([data-glass="reduced"], [data-solid="true"])) .root {
+  --archive-surface: var(--glass-elevated);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :global(:root:not([data-wog-full-preview])) .root {
+    --archive-surface: var(--glass-elevated);
+  }
+
+  :global(:root:not([data-wog-full-preview]):not([data-glass="reduced"]):not([data-solid="true"])) .importCapsule:is([data-slot="liquid-glass"], [data-slot="button"]) {
+    --glass-bg: var(--glass-elevated);
+    background-image: none;
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sourceRow[data-slot="item"],
+  .fileSelection,
+  .importCapsule {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+  }
+}

@@ -1,0 +1,105 @@
+.wog-login {
+  min-height: 100dvh;
+  display: grid;
+  width: min(980px, calc(100% - 40px));
+  margin-inline: auto;
+  align-content: center;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: clamp(26px, 7vw, 100px);
+  padding-block: 42px;
+}
+.wog-login-story { display: grid; gap: 15px; }
+.wog-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  font-size: 20px;
+  font-weight: 720;
+  letter-spacing: -.045em;
+  color: var(--action);
+}
+.wog-login h1 {
+  font-size: clamp(2.1rem, 4.4vw, 4.2rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  line-height: 1.06;
+  max-width: 13ch;
+  margin: 6px 0;
+}
+.wog-login-notice {
+  margin: 2px 0 0;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--divider);
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.wog-login-story > p { color: var(--muted); max-width: 38ch; margin-bottom: 14px; }
+.wog-login-detail { display: flex; gap: 12px; align-items: center; }
+.wog-login-detail svg { width: 19px; color: var(--action); }
+.wog-login-card { display: grid; gap: 14px; padding: clamp(22px, 4vw, 36px); }
+.wog-login-card h2 { font-size: 1.5rem; font-weight: 670; letter-spacing: -.04em; }
+.wog-login-card p, .wog-login-card small { color: var(--muted); }
+.wog-icon-tile {
+  display: grid;
+  place-items: center;
+  justify-self: start;
+  width: 49px;
+  height: 49px;
+  border-radius: 15px;
+  background: var(--action-soft);
+  color: var(--action);
+}
+.wog-stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.wog-stack > .wog-panel { padding: clamp(15px, 2.4vw, 24px); }
+.wog-stack h2 { font-size: 1.13rem; font-weight: 665; display: flex; align-items: center; gap: 8px; }
+.wog-stack p { overflow-wrap: anywhere; }
+.wog-stack small { color: var(--muted); }
+.wog-stack .wog-button { justify-self: start; align-self: start; }
+.wog-extra-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.wog-extra-row label { min-width: min(180px,100%); max-width: 100%; flex: 1 1 0; }
+.wog-extra-row :is(select,input) { min-width: 0; max-width: 100%; }
+.wog-line { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 10px; border-bottom: 1px solid var(--divider); }
+.wog-line p { color: var(--muted); margin: 3px 0 0; }
+.wog-form label.wog-check, .wog-check { display: flex; align-items: center; flex-direction: row; gap: 10px; min-height: 44px; }
+.wog-check input { width: 18px; height: 18px; flex: none; accent-color: var(--action); }
+.wog-stack a:not(.wog-button) { color: var(--action); text-decoration: underline; text-underline-offset: 3px; }
+.wog-turn { border-bottom: 1px solid var(--divider); padding-block: 10px; min-width: 0; }
+.wog-turn p { white-space: pre-wrap; margin-block: 8px; }
+.wog-turn p svg { display: inline-block; vertical-align: middle; margin-right: 5px; color: var(--action); }
+.wog-recorder { text-align: center; display: grid; justify-items: center; gap: 20px; }
+.wog-recorder h2 { display: block; font-size: clamp(1.65rem,4vw,2.3rem); letter-spacing: -.045em; }
+.wog-recorder h2 + p { color: var(--muted); margin-top: 6px; }
+.wog-recorder audio { max-width: 100%; }
+.wog-recorder .wog-button { justify-self: center; }
+.wog-orb {
+  width: clamp(114px, 16vw, 156px);
+  aspect-ratio: 1;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.wog-orb:hover .wog-liquid-orb { transform: scale(1.035); }
+.wog-orb:active .wog-liquid-orb { transform: scale(0.975); }
+.wog-orb:focus-visible { outline: 3px solid var(--action); outline-offset: 5px; }
+.wog-form .wog-button[aria-pressed="true"], .wog-extra-row .wog-button[aria-pressed="true"] {
+  background: var(--glass-elevated);
+  border-color: var(--action-rim);
+  color: var(--action);
+  font-weight: 650;
+  box-shadow: var(--shadow-pill);
+}
+.wog-standalone { width: min(100% - 36px, 620px); margin: clamp(24px,8vh,80px) auto; }
+@media (max-width: 700px) {
+  .wog-login { grid-template-columns: minmax(0,1fr); align-content: start; gap: 25px; padding-block: 32px; }
+  .wog-login-story { gap: 10px; }
+  .wog-login-story > p { margin-bottom: 0; }
+  .wog-login-detail { display: none; }
+}
