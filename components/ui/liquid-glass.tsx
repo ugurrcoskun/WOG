@@ -3,7 +3,6 @@
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   type HTMLMotionProps,
 } from 'motion/react';
 import {
@@ -11,6 +10,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -33,6 +33,10 @@ export interface LiquidGlassProps extends Omit<
   frost?: number;
   /** Rim highlight intensity from 0 to 1. */
   edgeHighlight?: number;
+  /** Intensity of the localized displacement while pressing the lens. */
+  pressRefraction?: number;
+  /** Move the highlight around the bevel while the visible lens is idle. */
+  animateRim?: boolean;
   /** Optional object-fit: cover photograph under the glass. Supplies exact image refraction across browsers. */
   backdropImage?: RefObject<HTMLImageElement | null>;
   /** Change this token when the backdrop image src changes to re-upload the WebGL texture cleanly. */
@@ -58,6 +62,13 @@ const strength = {
   '2xl': 1.25,
 };
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+
+function subscribeReducedMotion(listener: () => void) {
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+}
 
 /** The normal of a rounded-rectangle signed distance field feeds Snell's law.
  * The same displacement field drives live DOM backdrops and the image sampler.
@@ -161,7 +172,7 @@ function createOpticsRenderer() {
     precision highp float;
     uniform sampler2D photo;
     uniform vec2 pane, resolution, scene, offset, imageSize, finger;
-    uniform float radius, bevelWidth, strength, pressure, frost, edgeHighlight;
+    uniform float radius, bevelWidth, strength, pressure, frost, edgeHighlight, rimMotion;
 
     vec4 samplePhoto(vec2 p) {
       vec2 fitted = imageSize * max(scene.x/imageSize.x, scene.y/imageSize.y);
@@ -177,6 +188,7 @@ function createOpticsRenderer() {
       vec2 outward = sign(local) * (lengthOutside > .001 ? outside/lengthOutside :
         (q.x > q.y ? vec2(1.,0.) : vec2(0.,1.)));
       float bevel = clamp(1.-depth/bevelWidth,0.,.995);
+      float travel = .5 + .5 * cos(dot(local / pane, vec2(5.8, -4.2)) - rimMotion);
       float angle = asin(bevel);
       float ray = tan(angle - asin(bevel/1.48));
 
@@ -203,9 +215,15 @@ function createOpticsRenderer() {
       float rimDistance = (depth-1.2)/1.25;
       float edge = exp(-rimDistance*rimDistance);
       // Environment reflections carry color from the same photograph around the meniscus.
-      vec3 environment = samplePhoto(point+reflected.xy*min(pane.x,pane.y)*.55).rgb;
+      float shift = rimMotion < 0. ? .55 : .42 + .23 * travel;
+      vec3 environment = samplePhoto(point+reflected.xy*min(pane.x,pane.y)*shift).rgb;
       rgb = mix(rgb*(.89+.06*bevel)+.025, environment, fresnel*.72);
       rgb += edge*.34*edgeHighlight;
+      if (rimMotion >= 0.) {
+        vec3 prism = mix(vec3(.18,.47,1.), vec3(.58,.36,1.), smoothstep(.25,.85,travel));
+        float caustic = pow(travel, 7.);
+        rgb += (prism * bevel * bevel * .18 + vec3(.66,.84,1.) * edge * .32) * caustic;
+      }
       // Composite the highlight separately so transparent track pixels never paint a dark rim.
       float rimAlpha = (1. - center.a) * edge * .55 * edgeHighlight;
       float opacity = center.a + rimAlpha;
@@ -259,6 +277,7 @@ function createOpticsRenderer() {
       'pressure',
       'frost',
       'edgeHighlight',
+      'rimMotion',
     ].map((name) => [name, gl.getUniformLocation(program, name)])
   );
   return { gl, surface, uniform };
@@ -275,6 +294,8 @@ export function LiquidGlass({
   refraction = 1.15,
   frost,
   edgeHighlight = 1,
+  pressRefraction = 1,
+  animateRim = false,
   backdropImage,
   backdropKey,
   draggable = false,
@@ -301,7 +322,11 @@ export function LiquidGlass({
     reflection: string;
     scale: number;
   } | null>(null);
-  const reduced = useReducedMotion();
+  const reduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => matchMedia(reducedMotionQuery).matches,
+    () => false
+  );
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const edgeLight = clamp(edgeHighlight, 0, 1);
@@ -332,15 +357,20 @@ export function LiquidGlass({
       last = 0;
     let fingerX = 0,
       fingerY = 0;
+    let visible = false;
+    let lastFrame = 0;
+    const animated = () => animateRim && !reduced && visible && !document.hidden && uploaded;
     const interaction: HTMLElement = node.closest('button') ?? node;
     function touch(event: PointerEvent) {
-      if (!event.isPrimary) return;
+      if (!img || !event.isPrimary) return;
       const rect = node!.getBoundingClientRect();
       fingerX = event.clientX - rect.left;
       fingerY = event.clientY - rect.top;
-      if (event.type === 'pointerdown' && event.button === 0 && !reduced)
-        target = 1;
-      queue();
+      if (event.type === 'pointerdown' && event.button === 0 && !reduced) {
+        target = clamp(pressRefraction, 0, 1.65);
+        last = performance.now();
+      }
+      if (target || Math.abs(pressure) > 0.002) queue();
     }
     function release() {
       if (target) {
@@ -399,7 +429,12 @@ export function LiquidGlass({
     }
     function paint(now: number) {
       task = 0;
-      const dt = Math.min((now - last) / 1000, 1 / 30);
+      if (animated() && !target && Math.abs(pressure) < 0.002 && now - lastFrame < 40) {
+        queue();
+        return;
+      }
+      lastFrame = now;
+      const dt = clamp((now - last) / 1000, 0, 1 / 30);
       last = now;
       velocity += ((target - pressure) * 190 - velocity * 22) * dt;
       pressure += velocity * dt;
@@ -442,6 +477,7 @@ export function LiquidGlass({
           gl.uniform1f(uniform.pressure, pressure);
           gl.uniform1f(uniform.frost, frostPx);
           gl.uniform1f(uniform.edgeHighlight, edgeLight);
+          gl.uniform1f(uniform.rimMotion, animated() ? (now % 7200) * (2 * Math.PI / 7200) : -1);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           if (canvas!.width !== w) canvas!.width = w;
           if (canvas!.height !== h) canvas!.height = h;
@@ -449,6 +485,7 @@ export function LiquidGlass({
           ctx.drawImage(surface, 0, 0);
           setShaded(true);
           setSampled(true);
+          if (animated()) queue();
           return;
         }
       }
@@ -546,10 +583,17 @@ export function LiquidGlass({
     }
     refresh.current = queue;
     const resize = new ResizeObserver(measure);
+    const visibility = animateRim ? new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) queue();
+    }) : null;
+    visibility?.observe(node);
+    if (animateRim) document.addEventListener('visibilitychange', queue);
     resize.observe(node);
     if (img) resize.observe(img);
     img?.addEventListener('load', readImage);
     window.addEventListener('scroll', queue, { passive: true, capture: true });
+    window.visualViewport?.addEventListener('scroll', queue, { passive: true });
     function contextLost() {
       if (sharedRenderer === renderer) sharedRenderer = null;
       readImage();
@@ -565,6 +609,8 @@ export function LiquidGlass({
     measure();
     return () => {
       resize.disconnect();
+      visibility?.disconnect();
+      if (animateRim) document.removeEventListener('visibilitychange', queue);
       renderer?.surface.removeEventListener('webglcontextlost', contextLost);
       renderer?.gl.deleteTexture(texture ?? null);
       interaction.removeEventListener('pointerdown', touch);
@@ -575,10 +621,11 @@ export function LiquidGlass({
       img?.removeEventListener('error', resetSource);
       img?.removeEventListener('load', readImage);
       window.removeEventListener('scroll', queue, true);
+      window.visualViewport?.removeEventListener('scroll', queue);
       cancelAnimationFrame(task);
       refresh.current = () => {};
     };
-  }, [backdropImage, backdropKey, borderRadius, bevel, refraction, frostPx, edgeLight, reduced]);
+  }, [backdropImage, backdropKey, borderRadius, bevel, refraction, frostPx, edgeLight, pressRefraction, animateRim, reduced]);
 
   const toggleExpansion = () => setExpanded((previous) => !previous);
   const rim = strength[shadowIntensity],

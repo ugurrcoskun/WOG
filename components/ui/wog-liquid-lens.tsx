@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { LiquidGlass } from "@/components/ui/liquid-glass";
-import { useOpticalBackdrop } from "@/components/extra/optical-scene";
+import { useOpticalScene } from "@/components/extra/optical-scene";
 import { cn } from "@/components/glass/glass-cn";
 
 export type WogLiquidTone = "clear" | "regular" | "elevated" | "dock" | "capsule";
@@ -18,6 +18,7 @@ export interface WogLiquidLensProps {
   bevel?: number;
   frost?: number;
   edgeHighlight?: number;
+  animateRim?: boolean;
   tone?: WogLiquidTone;
   interactive?: boolean;
   shadowIntensity?: "none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
@@ -34,12 +35,13 @@ export function WogLiquidLens({
   bevel = 0.22,
   frost = 3,
   edgeHighlight = 0.96,
+  animateRim,
   tone = "regular",
   interactive = false,
   shadowIntensity = "md",
   glowIntensity = "sm",
 }: WogLiquidLensProps) {
-  const { backdropImageRef, opticalEnabled, theme, wallpaperSrc } = useOpticalBackdrop();
+  const { opticalEnabled, theme } = useOpticalScene();
   const reducedMotion = useReducedMotion();
 
   if (!opticalEnabled) {
@@ -57,8 +59,6 @@ export function WogLiquidLens({
 
   return (
     <LiquidGlass
-      backdropImage={backdropImageRef}
-      backdropKey={wallpaperSrc}
       borderRadius={borderRadius}
       refraction={refraction}
       bevel={bevel}
@@ -72,6 +72,7 @@ export function WogLiquidLens({
       data-uilens-tone={tone}
       data-uilens-theme={theme}
       data-uilens-mode="optical"
+      data-uilens-animate-rim={animateRim || undefined}
       style={style}
     >
       <span className="wog-uilens-veil" aria-hidden="true" />

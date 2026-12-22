@@ -4,51 +4,31 @@ import {
   createContext,
   useContext,
   useEffect,
-  useMemo,
-  useRef,
   useState,
   type ReactNode,
-  type RefObject,
 } from "react";
 import { MotionConfig } from "motion/react";
 import { GlassEffects } from "@/components/glass/glass-effects";
 
 export type OpticalTheme = "light" | "dark";
 
-export type OpticalBackdropValue = {
-  backdropImageRef: RefObject<HTMLImageElement | null>;
+type OpticalSceneState = {
   opticalEnabled: boolean;
   theme: OpticalTheme;
-  wallpaperSrc: string;
 };
+const initialScene: OpticalSceneState = { opticalEnabled: true, theme: "light" };
+const OpticalSceneContext = createContext<OpticalSceneState>({ ...initialScene, opticalEnabled: false });
 
-const OpticalBackdropContext = createContext<OpticalBackdropValue | null>(null);
-
-export function useOpticalBackdrop(): OpticalBackdropValue {
-  const ctx = useContext(OpticalBackdropContext);
-  if (ctx) return ctx;
-  return {
-    backdropImageRef: { current: null },
-    opticalEnabled: false,
-    theme: "light",
-    wallpaperSrc: "/materials/wog-application-glass.webp",
-  };
+export function useOpticalScene() {
+  return useContext(OpticalSceneContext);
 }
 
-function readSceneState() {
-  if (typeof document === "undefined" || typeof window === "undefined") {
-    return {
-      theme: "light" as OpticalTheme,
-      isDesktop: true,
-      opticalEnabled: true,
-    };
-  }
+function readSceneState(): OpticalSceneState {
   const root = document.documentElement;
   const datasetTheme = root.dataset.theme;
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const theme: OpticalTheme =
     datasetTheme === "dark" || (datasetTheme !== "light" && systemDark) ? "dark" : "light";
-  const isDesktop = window.matchMedia("(min-width: 768px)").matches;
   const reducedAttr =
     root.dataset.glass === "reduced" ||
     root.dataset.solid === "true" ||
@@ -60,22 +40,12 @@ function readSceneState() {
 
   return {
     theme,
-    isDesktop,
     opticalEnabled: !reducedAttr && !reducedTransparency && !forcedColors,
   };
 }
 
 export default function OpticalScene({ children }: { children: ReactNode }) {
-  const backdropImageRef = useRef<HTMLImageElement | null>(null);
-  const [scene, setScene] = useState<{
-    theme: OpticalTheme;
-    isDesktop: boolean;
-    opticalEnabled: boolean;
-  }>({
-    theme: "light",
-    isDesktop: true,
-    opticalEnabled: true,
-  });
+  const [scene, setScene] = useState(initialScene);
 
   useEffect(() => {
     const sync = () => setScene(readSceneState());
@@ -95,7 +65,6 @@ export default function OpticalScene({ children }: { children: ReactNode }) {
 
     const queries = [
       window.matchMedia("(prefers-color-scheme: dark)"),
-      window.matchMedia("(min-width: 768px)"),
       window.matchMedia("(prefers-reduced-transparency: reduce)"),
       window.matchMedia("(forced-colors: active)"),
     ];
@@ -107,46 +76,14 @@ export default function OpticalScene({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const wallpaperSrc =
-    scene.theme === "dark"
-      ? scene.isDesktop
-        ? "/materials/wog-obsidian-glass.webp"
-        : "/materials/wog-obsidian-mobile.webp"
-      : scene.isDesktop
-        ? "/materials/wog-application-glass.webp"
-        : "/materials/wog-optical-glass.webp";
-
-  const value = useMemo<OpticalBackdropValue>(
-    () => ({
-      backdropImageRef,
-      opticalEnabled: scene.opticalEnabled,
-      theme: scene.theme,
-      wallpaperSrc,
-    }),
-    [scene.opticalEnabled, scene.theme, wallpaperSrc]
-  );
-
   return (
     <MotionConfig reducedMotion="user">
-      <OpticalBackdropContext.Provider value={value}>
-        <div className="wog-optical-scene" data-optical-theme={scene.theme}>
-          <div className="wog-optical-wallpaper" aria-hidden="true">
-            {scene.opticalEnabled && (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                ref={backdropImageRef}
-                src={wallpaperSrc}
-                alt=""
-                className="wog-optical-wallpaper-img"
-                decoding="async"
-                fetchPriority="high"
-              />
-            )}
-          </div>
+      <OpticalSceneContext.Provider value={scene}>
+        <div className="wog-optical-scene">
           <GlassEffects />
           {children}
         </div>
-      </OpticalBackdropContext.Provider>
+      </OpticalSceneContext.Provider>
     </MotionConfig>
   );
 }
