@@ -58,6 +58,8 @@ export default function Theme({ children, userId, demo, initialAppearance }: {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = resolvedMode;
+    root.classList.toggle("dark", resolvedMode === "dark");
+    root.classList.toggle("light", resolvedMode === "light");
     root.dataset.glass = solid ? "reduced" : demo ? "full" : "system";
     root.toggleAttribute("data-glass-reduce-transparency", solid);
     root.toggleAttribute("data-wog-full-preview", demo && !solid);

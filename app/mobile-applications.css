@@ -1,16 +1,16 @@
 :root {
-  --application-face: light-dark(rgb(228 237 252 / 32%), rgb(28 42 68 / 72%));
-  --application-rim: light-dark(rgb(252 254 255 / 72%), rgb(188 209 244 / 30%));
-  --application-edge: light-dark(rgb(99 133 193 / 30%), rgb(12 22 44 / 52%));
-  --application-sheen: light-dark(rgb(250 253 255 / 57%), rgb(213 230 255 / 13%));
-  --application-divider: light-dark(rgb(37 63 104 / 14%), rgb(225 238 255 / 14%));
+  --application-face: light-dark(rgb(255 255 255 / 86%), rgb(33 33 33 / 88%));
+  --application-rim: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  --application-edge: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 52%));
+  --application-sheen: light-dark(rgb(255 255 255 / 88%), rgb(255 255 255 / 8%));
+  --application-divider: light-dark(rgb(0 0 0 / 9%), rgb(255 255 255 / 11%));
   --application-lens:
     radial-gradient(ellipse at 76% -24%, var(--application-sheen), transparent 65%),
     linear-gradient(166deg, var(--application-face), transparent 70%),
     var(--application-face);
   --application-lift:
     inset 0 1px 0 var(--application-sheen),
-    inset 0 -2px 2px var(--application-edge),
+    inset 0 -1px 1px var(--application-edge),
     0 5px 14px -9px var(--application-edge);
 }
 
@@ -54,7 +54,7 @@
   padding: 3px 9px;
   border: 1px solid var(--application-rim);
   border-radius: 999px;
-  background: light-dark(rgb(216 230 252 / 62%), rgb(53 75 111 / 76%));
+  background: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 10%));
   box-shadow: inset 0 1px 0 var(--application-sheen);
   color: var(--ink);
   font-size: .76rem;
@@ -92,7 +92,7 @@
 }
 
 :is(.wog-application-filter, .wog-mobile-app-filters) [data-slot="segmented-control-thumb"] {
-  --glass-thumb: light-dark(rgb(244 248 255 / 68%), rgb(82 108 149 / 68%));
+  --glass-thumb: light-dark(rgb(255 255 255 / 95%), rgb(62 62 62 / 92%));
   box-shadow: var(--application-lift);
 }
 
@@ -144,7 +144,7 @@
 .wog-application-table tbody tr:hover td { background-color: var(--glass-card-bg); }
 .wog-application-table tbody tr[data-selected="true"] td {
   border-block-color: var(--application-rim);
-  background: light-dark(rgb(244 249 255 / 59%), rgb(64 86 124 / 54%));
+  background: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 8%));
   box-shadow: inset 0 1px 0 var(--application-sheen), inset 0 -1px 0 var(--application-edge);
 }
 
@@ -511,7 +511,7 @@
     border-radius: 50%;
     background: var(--liquid-primary);
     color: var(--action-ink);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 51%), inset 0 -3px 6px rgb(19 43 92 / 37%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 26%), inset 0 -2px 5px rgb(0 0 0 / 32%);
   }
 
   .wog-mobile-agent-orb {
@@ -528,9 +528,8 @@
 
   @media (forced-colors: none) {
     :root:not([data-glass="reduced"]) .wog-mobile-agent-pill button {
-      background: radial-gradient(ellipse at 36% 16%, rgb(140 206 255 / 92%), transparent 60%),
-        linear-gradient(155deg, #2d84ee, #1560cb);
-      color: white;
+      background: var(--liquid-primary);
+      color: var(--action-ink);
     }
   }
 

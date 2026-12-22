@@ -6,6 +6,7 @@ import "./optics.css";
 import "./mobile-glass.css";
 import "./mobile-applications.css";
 import "./application-optics.css";
+import "./today-glass.css";
 import OpticalScene from "@/components/extra/optical-scene";
 import Pwa from "@/components/extra/pwa";
 
@@ -17,8 +18,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#e4ecf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#151d31" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f9f9f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#171717" }],
 };
 
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {

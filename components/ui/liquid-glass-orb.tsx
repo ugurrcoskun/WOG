@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useOpticalBackdrop } from "@/components/extra/optical-scene";
+import { useOpticalScene } from "@/components/extra/optical-scene";
 import { cn } from "@/components/glass/glass-cn";
 
 export type LiquidOrbSize = "xs" | "sm" | "md" | "lg";
@@ -54,24 +54,24 @@ vec3 causticColor(vec2 uv, float t, float dark, float active, float audio) {
   float sheen = pow(clamp(w1 * w2 * 1.18, 0.0, 1.0), 4.0);
 
   if (dark > 0.5) {
-    vec3 abyss = vec3(0.018, 0.032, 0.085);
-    vec3 cobalt = vec3(0.09, 0.28, 0.82);
-    vec3 cyan = vec3(0.24, 0.82, 1.0);
-    vec3 orchid = vec3(0.68, 0.30, 0.94);
-    vec3 col = mix(abyss, cobalt, smoothstep(0.30, 0.92, w1) * 0.85);
-    col = mix(col, orchid, smoothstep(0.56, 0.98, w2) * 0.52);
-    col += cyan * ribbon * (0.42 + 0.22 * active + 0.26 * audio);
-    col += vec3(0.92, 0.96, 1.0) * sheen * (0.68 + 0.32 * active);
+    vec3 obsidian = vec3(0.06, 0.06, 0.06);
+    vec3 graphite = vec3(0.24, 0.24, 0.24);
+    vec3 mercury = vec3(0.68, 0.68, 0.68);
+    vec3 pearl = vec3(0.95, 0.95, 0.95);
+    vec3 col = mix(obsidian, graphite, smoothstep(0.26, 0.90, w1) * 0.88);
+    col = mix(col, mercury, smoothstep(0.56, 0.97, w2) * 0.44);
+    col += pearl * ribbon * (0.36 + 0.22 * active + 0.26 * audio);
+    col += vec3(1.0) * sheen * (0.58 + 0.30 * active);
     return col;
   } else {
-    vec3 deepAzure = vec3(0.09, 0.25, 0.58);
-    vec3 royal = vec3(0.16, 0.44, 0.90);
-    vec3 sky = vec3(0.42, 0.84, 1.0);
-    vec3 lavender = vec3(0.56, 0.44, 0.96);
-    vec3 col = mix(deepAzure, royal, smoothstep(0.24, 0.88, w1) * 0.86);
-    col = mix(col, lavender, smoothstep(0.56, 0.97, w2) * 0.38);
-    col += sky * ribbon * (0.44 + 0.20 * active + 0.24 * audio);
-    col += vec3(0.96, 0.99, 1.0) * sheen * (0.62 + 0.28 * active);
+    vec3 charcoal = vec3(0.05, 0.05, 0.05);
+    vec3 slate = vec3(0.20, 0.20, 0.20);
+    vec3 silver = vec3(0.58, 0.58, 0.58);
+    vec3 pearl = vec3(0.96, 0.96, 0.96);
+    vec3 col = mix(charcoal, slate, smoothstep(0.24, 0.88, w1) * 0.86);
+    col = mix(col, silver, smoothstep(0.56, 0.97, w2) * 0.38);
+    col += pearl * ribbon * (0.34 + 0.20 * active + 0.24 * audio);
+    col += vec3(1.0) * sheen * (0.52 + 0.28 * active);
     return col;
   }
 }
@@ -90,21 +90,22 @@ void main() {
   vec3 normal = normalize(vec3(uv, z));
   vec3 view = vec3(0.0, 0.0, 1.0);
 
-  // Convex glass refraction with RGB chromatic dispersion concentrated on the curved meniscus
+  // Convex glass refraction with subtle monochrome liquid-chrome fold shift
   float rimFactor = 1.0 - z;
   vec2 refractDir = uv * (0.58 + 0.72 * rimFactor * rimFactor) - uPointer * 0.14;
-  float disp = 0.048 * (0.25 + rimFactor * 1.75) * (1.0 + uAudio * 0.4);
+  float disp = 0.022 * (0.25 + rimFactor * 1.5) * (1.0 + uAudio * 0.35);
   float t = uTime * (0.62 + uActive * 0.65 + uAudio * 0.85);
 
-  float red = causticColor(refractDir - uv * disp, t, uDark, uActive, uAudio).r;
-  float green = causticColor(refractDir, t, uDark, uActive, uAudio).g;
-  float blue = causticColor(refractDir + uv * disp, t, uDark, uActive, uAudio).b;
-  vec3 body = vec3(red, green, blue);
+  vec3 body = (
+    causticColor(refractDir - uv * disp, t, uDark, uActive, uAudio) +
+    causticColor(refractDir, t, uDark, uActive, uAudio) +
+    causticColor(refractDir + uv * disp, t, uDark, uActive, uAudio)
+  ) / 3.0;
 
-  // Smooth obsidian/sapphire core veil for crisp WCAG AAA icon legibility
+  // Smooth obsidian core veil for crisp WCAG AAA white icon legibility
   float core = exp(-r * r * 2.6);
-  vec3 coreTint = uDark > 0.5 ? vec3(0.025, 0.05, 0.13) : vec3(0.08, 0.22, 0.52);
-  body = mix(body, coreTint, core * (uDark > 0.5 ? 0.56 : 0.44));
+  vec3 coreTint = uDark > 0.5 ? vec3(0.08, 0.08, 0.08) : vec3(0.06, 0.06, 0.06);
+  body = mix(body, coreTint, core * (uDark > 0.5 ? 0.54 : 0.48));
 
   // Fresnel glass meniscus and crisp dual specular catchlights
   float fresnel = pow(1.0 - max(0.0, dot(normal, view)), 3.0);
@@ -115,13 +116,13 @@ void main() {
   float meniscus = smoothstep(0.74, 0.985, r);
 
   vec3 rimTint = uDark > 0.5
-    ? mix(vec3(0.42, 0.86, 1.0), vec3(0.82, 0.56, 1.0), 0.5 + 0.5 * uv.x)
-    : mix(vec3(0.96, 0.99, 1.0), vec3(0.52, 0.80, 1.0), 0.45 + 0.45 * uv.x);
+    ? mix(vec3(0.92, 0.92, 0.92), vec3(0.62, 0.62, 0.62), 0.5 + 0.5 * uv.x)
+    : mix(vec3(0.95, 0.95, 0.95), vec3(0.58, 0.58, 0.58), 0.45 + 0.45 * uv.x);
 
-  body = mix(body, rimTint, fresnel * (uDark > 0.5 ? 0.78 : 0.68));
-  body += vec3(0.98, 0.995, 1.0) * spec1 * 0.95;
-  body += rimTint * spec2 * 0.38;
-  body += rimTint * meniscus * (0.28 + 0.24 * max(0.0, normal.y));
+  body = mix(body, rimTint, fresnel * (uDark > 0.5 ? 0.72 : 0.60));
+  body += vec3(1.0) * spec1 * 0.92;
+  body += rimTint * spec2 * 0.34;
+  body += rimTint * meniscus * (0.24 + 0.22 * max(0.0, normal.y));
 
   vec3 finalColor = clamp(body, 0.0, 1.0);
   gl_FragColor = vec4(finalColor * mask, mask);
@@ -141,7 +142,7 @@ export function LiquidGlassOrb({
   const targetPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const audioRef = useRef(audioLevel);
   const activeRef = useRef(active);
-  const { opticalEnabled, theme } = useOpticalBackdrop();
+  const { opticalEnabled, theme } = useOpticalScene();
   const [glFailed, setGlFailed] = useState(false);
 
   useEffect(() => {
